@@ -282,7 +282,7 @@ router.get('/', async (call) => {
   const safeTopTitle = sanitizeForTTS(topSong.title);
 
   // Ask caller: Play best match (1), listen to all results list (2), or step one by one (3)
-  const introPrompt = `נמצאו ${totalCount} תוצאות. התוצאה המובילה היא ${safeTopTitle}. להשמעת התוצאה המובילה הקישו 1. לרשימת התוצאות ובחירת מספר שיר הקישו 2. למעבר שיר שיר הקישו 3.`;
+  const introPrompt = `נמצאו ${totalCount} תוצאות, התוצאה המובילה היא ${safeTopTitle}, להשמעת התוצאה המובילה הקישו 1, לרשימת התוצאות ובחירת מספר שיר הקישו 2, למעבר שיר שיר הקישו 3`;
   const mainChoice = await call.read(
     [{ type: 'text', data: introPrompt }],
     'tap',
@@ -296,14 +296,14 @@ router.get('/', async (call) => {
   if (mainChoice === '2') {
     // Read list of up to 10 results, allowing caller to dial the number at any time!
     const listMessages = [
-      { type: 'text', data: 'הקשיבו לרשימת השירים, והקישו את מספר השיר לבחירה בכל עת:' },
+      { type: 'text', data: 'הקשיבו לרשימת השירים, והקישו את מספר השיר לבחירה בכל עת' },
     ];
     for (let j = 0; j < results.length; j++) {
       const num = j + 1;
       const title = sanitizeForTTS(results[j].title);
-      listMessages.push({ type: 'text', data: `מספר ${num}, ${title}.` });
+      listMessages.push({ type: 'text', data: `מספר ${num}, ${title}` });
     }
-    listMessages.push({ type: 'text', data: 'אנא הקישו כעת את מספר השיר המבוקש, או כוכבית לחזרה.' });
+    listMessages.push({ type: 'text', data: 'אנא הקישו כעת את מספר השיר המבוקש, או כוכבית לחזרה' });
 
     const allowedDigits = results.map((_, idx) => String(idx + 1));
     allowedDigits.push('*');
@@ -331,7 +331,7 @@ router.get('/', async (call) => {
     const song = results[i];
     const safeTitle = sanitizeForTTS(song.title);
     const choice = await call.read(
-      [{ type: 'text', data: `שיר ${i + 1} מתוך ${results.length}: ${safeTitle}. להשמעה הקישו 1, לתוצאה הבאה הקישו 2, ליציאה הקישו 3.` }],
+      [{ type: 'text', data: `שיר ${i + 1} מתוך ${results.length}, ${safeTitle}, להשמעה הקישו 1, לתוצאה הבאה הקישו 2, ליציאה הקישו 3` }],
       'tap',
       { max_digits: 1, min_digits: 1, digits_allowed: ['1', '2', '3'] }
     );
